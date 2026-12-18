@@ -1,0 +1,38 @@
+services:
+  db:
+    image: postgres:17-alpine
+    container_name: bmtz-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${DB_NAME:-bmtz}
+      POSTGRES_USER: ${DB_USERNAME:-bmtz}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:-bmtz}
+    ports:
+      - "${DB_PORT:-5432}:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${DB_USERNAME:-bmtz} -d ${DB_NAME:-bmtz}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: bmtz-app
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      DB_URL: jdbc:postgresql://db:5432/${DB_NAME:-bmtz}
+      DB_USERNAME: ${DB_USERNAME:-bmtz}
+      DB_PASSWORD: ${DB_PASSWORD:-bmtz}
+      THYMELEAF_CACHE: "true"
+    ports:
+      - "${APP_PORT:-8080}:8080"
+
+volumes:
+  postgres_data:

@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title th:text="${appStatus.appName}">BMTZ Web App</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+    <main class="container">
+        <header class="hero">
+            <span class="badge">Traditional Web App</span>
+            <h1 th:text="${appStatus.appName}">BMTZ Web App</h1>
+            <p class="subtitle">Spring Boot + Thymeleaf + PostgreSQL 17 + Docker</p>
+        </header>
+
+        <section class="status-card">
+            <h2>System Status</h2>
+            <dl class="status-grid">
+                <div>
+                    <dt>Application</dt>
+                    <dd th:text="${appStatus.status}">UP</dd>
+                </div>
+                <div>
+                    <dt>Database</dt>
+                    <dd th:classappend="${appStatus.databaseConnected} ? 'status-ok' : 'status-err'"
+                        th:text="${appStatus.databaseConnected} ? 'Connected' : 'Disconnected'">
+                        Connected
+                    </dd>
+                </div>
+                <div>
+                    <dt>PostgreSQL Version</dt>
+                    <dd th:text="${appStatus.databaseVersion}">PostgreSQL 17</dd>
+                </div>
+            </dl>
+        </section>
+    </main>
+
+    <script th:src="@{/js/main.js}"></script>
+</body>
+</html>
